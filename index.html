@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>הקוד החברתי — פענוח סיטואציות חברתיות</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo (clean, modern, highly legible Hebrew font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+          },
+          colors: {
+            calm: {
+              bg: '#F4F6F9',
+              card: '#FFFFFF',
+              primary: '#2D5A6B',
+              primaryLight: '#E8F1F4',
+              primaryHover: '#234755',
+              accent: '#4A7C8C',
+              text: '#1E293B',
+              muted: '#5A6B7C',
+              border: '#E2E8F0',
+              successBg: '#EAF4EF',
+              successBorder: '#B7DBC8',
+              successText: '#236347',
+              warnBg: '#FAF0EC',
+              warnBorder: '#E5C5B8',
+              warnText: '#8C4332',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #E8EDF2;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Subtle calm transitions — no harsh flashing */
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Large font mode toggle */
+    .text-large {
+      font-size: 112%;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+
+    /* Mobile app shell on desktop */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #F4F6F9;
+      box-shadow: 0 12px 40px rgba(30, 41, 59, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 20px 12px;
+      }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid #DCE3EA;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top App Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-calm-border px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-home-header" onclick="goHome()" class="hidden p-2 -mr-1 rounded-xl text-calm-primary hover:bg-calm-primaryLight transition-colors" aria-label="חזרה למסך הבית">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-calm-primary text-white flex items-center justify-center shadow-sm">
+            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-calm-text leading-tight">הקוד החברתי</h1>
+            <p id="header-subtitle" class="text-[11px] text-calm-muted leading-none mt-0.5">תרגול סיטואציות חברתיות</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openBookmarksView()" class="relative p-2 rounded-xl text-calm-muted hover:bg-calm-primaryLight hover:text-calm-primary transition-colors" title="חידות שמורות" aria-label="חידות שמורות">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="bookmark-dot" class="hidden absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-calm-primary"></span>
+        </button>
+        <button onclick="toggleSettings(true)" class="p-2 rounded-xl text-calm-muted hover:bg-calm-primaryLight hover:text-calm-primary transition-colors" title="הגדרות נוחות" aria-label="הגדרות נוחות">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <main id="main-content" class="flex-1 p-4 pb-8 overflow-y-auto"></main>
+
+    <!-- Settings Modal (Non-blocking, calm overlay) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/30 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-[420px] bg-white rounded-3xl p-5 shadow-xl border border-calm-border fade-in">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-calm-text">הגדרות נוחות ונגישות</h2>
+          <button onclick="toggleSettings(false)" class="p-1.5 rounded-xl text-calm-muted hover:bg-slate-100" aria-label="סגור הגדרות">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Font Size Toggle -->
+          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-calm-bg border border-calm-border">
+            <div>
+              <div class="font-semibold text-sm text-calm-text">גודל טקסט</div>
+              <div class="text-xs text-calm-muted mt-0.5">נוח יותר לקריאה ממושכת</div>
+            </div>
+            <div class="flex bg-white p-1 rounded-xl border border-calm-border">
+              <button id="font-normal-btn" onclick="setFontSize('normal')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">רגיל</button>
+              <button id="font-large-btn" onclick="setFontSize('large')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">גדול</button>
+            </div>
+          </div>
+
+          <!-- Calm Mode Toggle -->
+          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-calm-bg border border-calm-border">
+            <div>
+              <div class="font-semibold text-sm text-calm-text">מצב רגוע (ללא ניקוד)</div>
+              <div class="text-xs text-calm-muted mt-0.5">מסתיר אחוזי הצלחה ורצף כדי להוריד לחץ</div>
+            </div>
+            <button id="calm-mode-btn" onclick="toggleCalmMode()" class="w-12 h-7 rounded-full transition-colors p-0.5 flex items-center bg-slate-300" aria-pressed="false">
+              <span id="calm-mode-knob" class="w-6 h-6 rounded-full bg-white shadow-sm transform transition-transform translate-x-0"></span>
+            </button>
+          </div>
+
+          <!-- Reset Progress -->
+          <div class="pt-2 border-t border-calm-border">
+            <button onclick="openResetConfirm()" class="w-full py-2.5 px-4 rounded-xl text-sm font-medium text-calm-warnText bg-calm-warnBg border border-calm-warnBorder hover:opacity-90 transition-opacity">
+              איפוס התקדמות ומועדפים
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom In-App Confirmation Box (no alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-xl border border-calm-border fade-in text-center">
+        <h3 class="text-base font-bold text-calm-text mb-2">לאפס את כל ההתקדמות?</h3>
+        <p class="text-sm text-calm-muted mb-5">פעולה זו תמחק את החידות שפתרת, הניקוד והחידות השמורות במכשיר הזה.</p>
+        <div class="flex gap-2.5">
+          <button onclick="closeResetConfirm()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-calm-bg text-calm-text border border-calm-border">ביטול</button>
+          <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-calm-warnText text-white">אפס הכל</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CATEGORIES & RICH PUZZLE DATABASE (12 Israeli Social Scenarios)
+    // =========================================================================
+    const CATEGORIES = {
+      work: {
+        id: 'work',
+        title: 'עבודה',
+        subtitle: 'ישיבות, פידבק, שיחות מסדרון והודעות',
+        color: '#2D5A6B',
+        bgLight: '#E8F1F4',
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+               </svg>`
+      },
+      friends: {
+        id: 'friends',
+        title: 'חברים',
+        subtitle: 'הברזות, ציניות, וואטסאפ קבוצתי ורמזים',
+        color: '#486581',
+        bgLight: '#EDF2F7',
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+               </svg>`
+      },
+      family: {
+        id: 'family',
+        title: 'משפחה',
+        subtitle: 'ארוחות שישי, עצות לא מבוקשות וגבולות',
+        color: '#3B6E68',
+        bgLight: '#E8F3F1',
+        icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+               </svg>`
+      }
+    };
+
+    const PUZZLES = [
+      // ---------------------------- עבודה (WORK) ----------------------------
+      {
+        id: 'w1',
+        category: 'work',
+        sceneType: 'meeting',
+        speaker: 'המנהל שלך',
+        setting: 'ישיבת צוות',
+        context: 'הצעת באמצע ישיבה רעיון חדש לשיפור תהליך העבודה. המנהל הקשיב, הנהן קלות ואמר את המשפט הבא מיד לפני שעבר לנושא הבא.',
+        quote: '״זה רעיון מעניין, נדבר על זה מתישהו בהמשך השבוע.״',
+        options: [
+          {
+            label: 'א',
+            text: 'הוא מאוד אהב את הרעיון ומחכה להתחיל לעבוד עליו כבר השבוע.',
+            outcome: 'אם תצפה לזה או תכין עבודה שלמה מראש, אתה עלול להתאכזב כשהנושא לא יעלה.'
+          },
+          {
+            label: 'ב',
+            text: 'הוא מעדיף להתקדם כרגע בישיבה, ושם את הרעיון על ״המתנה״ בנימוס.',
+            outcome: 'זו הקריאה המדויקת ביותר. אתה מבין שזה לא אומר "לא מוחלט", אבל גם לא דחוף כרגע.'
+          },
+          {
+            label: 'ג',
+            text: 'הוא כועס שהפרעת לישיבה ורומז לך להפסיק להציע רעיונות.',
+            outcome: 'פירוש מחמיר מדי. לרוב מדובר בניהול זמן ולא בכעס אישי כלפיך.'
+          }
+        ],
+        correctIndex: 1,
+        explanation: 'בעולם העבודה, ניסוח כללי כמו "נדבר מתישהו בהמשך השבוע" (בלי לקבוע יום ושעה) הוא לרוב דרך מנומסת לסיים את הדיון בנקודה הזו. המנהל רוצה להמשיך בסדר היום של הישיבה, ולא להתחייב כרגע לפרויקט חדש.',
+        clues: ['ניסוח כללי בלי מועד מדויק', 'מעבר מיידי לנושא הבא', 'שפה מנומסת ונייטרלית'],
+        tip: 'אם הרעיון חשוב לך, שלח לו אחרי יומיים הודעה קצרה: "לגבי הרעיון מהישיבה, אשמח לשמוע אם רלוונטי לקדם אותו השבוע."'
+      },
+      {
+        id: 'w2',
+        category: 'work',
+        sceneType: 'office_hall',
+        speaker: 'קולגה מהמשרד',
+        setting: 'ליד המטבחון בשעה 17:00',
+        context: 'סיימת את המשימות שלך ואתה יוצא הביתה בשעה הקבועה שלך. קולגה עובר מולך עם חיוך קטן וזורק את המשפט הזה.',
+        quote: '״מה, כבר הולך? עובד חצי משרה?״',
+        options: [
+          {
+            label: 'א',
+            text: 'לענות בחיוך קליל: ״כן, חצי משרה, נתראה מחר!״ ולהמשיך בדרכך.',
+            outcome: 'מעולה. זה משדר שזיהית את ההומור המשרדי ולא נכנסת למגננה מיותרת.'
+          },
+          {
+            label: 'ב',
+            text: 'להיעצר ולהסביר ברצינות שהתחלת ב-8:00 בבוקר וסיימת את כל השעות.',
+            outcome: 'הצד השני עלול להרגיש אי-נוחות כי הוא רק התלוצץ, והשיחה תהפוך לכבדה.'
+          },
+          {
+            label: 'ג',
+            text: 'להסיק שהוא מתלונן עליך ולדאוג שיספר למנהל שאתה יוצא מוקדם.',
+            outcome: 'יגרום לך ללחץ מיותר. בישראל המשפט הזה הוא קלישאה של הומור בין קולגות.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'זהו משפט מאוד נפוץ בתרבות המשרדית הישראלית. כמעט תמיד לא מדובר בביקורת אמיתית או בחקירה, אלא ב"בדיחה קטנה" שמטרתה ליצור אינטראקציה קלילה בסוף היום. הטון והחיוך הם הסימן המרכזי.',
+        clues: ['חיוך קטן בזמן האמירה', 'ניסוח מוגזם ("חצי משרה")', 'אמירה קצרה על הדרך'],
+        tip: 'כל עוד זה לא נאמר מהמנהל שלך בשיחת משוב — אפשר להתייחס לזה כחלק משיחת חולין ולענות בקלילות.'
+      },
+      {
+        id: 'w3',
+        category: 'work',
+        sceneType: 'chat',
+        speaker: 'ראש הצוות',
+        setting: 'הודעה בצ׳אט של העבודה (Slack / WhatsApp)',
+        context: 'אמצע יום עבודה רגיל. לא קרתה שום תקלה שאתה יודע עליה, ופתאום קופצת הודעה קצרה מראש הצוות.',
+        quote: '״היי, תוכל לקפוץ רגע לחדר שלי כשאתה מתפנה?״',
+        options: [
+          {
+            label: 'א',
+            text: 'לצאת מנקודת הנחה שעשית טעות חמורה ולהילחץ עוד לפני השיחה.',
+            outcome: 'מכניס אותך לחרדה מיותרת. רוב ההודעות האלו הן על עניינים שוטפים לגמרי.'
+          },
+          {
+            label: 'ב',
+            text: 'להבין שזה כנראה עדכון או שאלה שוטפת, ולענות: ״כן, אגיע עוד 10 דקות״.',
+            outcome: 'תגובה מקצועית, רגועה ומכבדת שמראה שאתה זמין אבל גם מנהל את הזמן שלך.'
+          },
+          {
+            label: 'ג',
+            text: 'להתעלם מההודעה עד סוף היום כדי לראות אם זה באמת חשוב.',
+            outcome: 'עלול ליצור רושם של חוסר זמינות או זלזול בהודעה ישירה ממנהל.'
+          }
+        ],
+        correctIndex: 1,
+        explanation: 'מנהלים רבים שולחים הודעות קצרות פשוט כי זה מהיר ונוח להם, לא מתוך כוונה להלחיץ. הפועל "כשאתה מתפנה" מראה שאין בהכרח משבר מיידי, אלא שיחה קצרה שנוח לו לעשות פנים אל פנים.',
+        clues: ['״כשאתה מתפנה״ (לא ״דחוף עכשיו״)', 'היעדר סימן קריאה', 'שיחה קצרה פנים אל פנים'],
+        tip: 'אם חוסר הוודאות מאוד מלחיץ אותך, מותר לגמרי לשאול בנימוס: "בטח, אגיע תכף. יש נושא ספציפי שכדאי שאביא איתי?"'
+      },
+      {
+        id: 'w4',
+        category: 'work',
+        sceneType: 'chat',
+        speaker: 'עמית לצוות',
+        setting: 'מענה למייל מקצועי',
+        context: 'שלחת מייל מסודר עם הערות ותיקונים למסמך שעמית שלך הכין. אחרי כמה דקות קיבלת תשובה של שתי מילים בלבד.',
+        quote: '״תודה, נרשם.״',
+        options: [
+          {
+            label: 'א',
+            text: 'לשלוח עוד מייל ולשאול ״אתה כועס עליי שהערתי על המסמך?״',
+            outcome: 'עלול להפוך עניין טכני ופשוט לאי-נוחות מיותרת או ליצור דרמה שלא הייתה.'
+          },
+          {
+            label: 'ב',
+            text: 'להניח שהוא מתעלם ממך ולפנות ישירות למנהל כדי לוודא שיתקן.',
+            outcome: 'עלול לפגוע באמון ביניכם כי עקפת אותו בלי צורך.'
+          },
+          {
+            label: 'ג',
+            text: 'לקבל את התשובה כעניינית וקצרה — הוא קרא והבין את ההערות.',
+            outcome: 'גישה מאוזנת. בטקסטים קצרים לאנשים אין תמיד סבלנות להוסיף אמוג׳ים או מילים חמות.'
+          }
+        ],
+        correctIndex: 2,
+        explanation: 'הודעות מייל קצרות ללא סימני פיסוק חמים נשמעות לנו לעיתים "קרות" או כועסות, אבל לרוב השולח פשוט ממהר, עסוק או כותב בסגנון תמציתי. גם אם הייתה לו טיפת אי-נוחות מהערות, התשובה עצמה מאשרת שהמסר עבר.',
+        clues: ['מדיום טקסטואלי ללא טון קול', 'אישור קבלה ישיר ("נרשם")', 'חוסר בהקשר שלילי אחר'],
+        tip: 'כלל אצבע בעבודה: אם לא כתוב במפורש שיש בעיה, אל תניח שיש כעס רק בגלל שהמשפט קצר.'
+      },
+
+      // ---------------------------- חברים (FRIENDS) ----------------------------
+      {
+        id: 'f1',
+        category: 'friends',
+        sceneType: 'chat',
+        speaker: 'חבר טוב',
+        setting: 'הודעת וואטסאפ שעה לפני מפגש',
+        context: 'קבעתם להיפגש הערב לקפה. שעה לפני המועד, הוא שולח את ההודעה הבאה.',
+        quote: '״וואו, עף לי הראש היום, חייב להבריז… נסגור שבוע הבא!״',
+        options: [
+          {
+            label: 'א',
+            text: 'לכתוב: ״הכל טוב, תנוח! נדבר בשבוע הבא כשיהיה לך כוח.״',
+            outcome: 'תגובה חמה ולא לוחצת שמחזקת את החברות ונותנת לו מרחב.'
+          },
+          {
+            label: 'ב',
+            text: 'לכתוב: ״באמת? או שאתה פשוט לא רוצה להיפגש איתי?״',
+            outcome: 'עלול להכניס אותו למגננה ולהרגיש שהוא צריך להצטדק גם כשהוא באמת עייף.'
+          },
+          {
+            label: 'ג',
+            text: 'להפסיק ליזום איתו מפגשים לגמרי כי הוא ביטל ברגע האחרון.',
+            outcome: 'יכול לגרום לריחוק מיותר מחבר שבאמת עבר יום עמוס.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'הביטוי "עף לי הראש" מתאר עומס, לחץ או עייפות נפשית. כשהוא מוסיף "נסגור שבוע הבא!", הוא מסמן שהוא עדיין רוצה לשמור על הקשר. פעם אחת של ביטול כזה לא מעידה על חוסר אכפתיות.',
+        clues: ['הצעה מפורשת לקבוע מחדש', 'הסבר על עומס אישי ("הראש")', 'טון מתנצל ואנרגטי'],
+        tip: 'הסימן האמיתי הוא דפוס: אם חבר מבטל 3–4 פעמים ברצף בלי להציע מועד חלופי, רק אז שווה לבדוק בעדינות.'
+      },
+      {
+        id: 'f2',
+        category: 'friends',
+        sceneType: 'chat',
+        speaker: 'קבוצת חברים',
+        setting: 'קבוצת וואטסאפ של 5 אנשים',
+        context: 'הקבוצה דיברה על לצאת לאכול בשישי בערב. הצעת שם של מסעדה שאתה אוהב — ומאז אף אחד לא ענה במשך שעתיים.',
+        quote: '״מה דעתכם שנלך לפיצרייה החדשה במרכז?״ (שקט בקבוצה)',
+        options: [
+          {
+            label: 'א',
+            text: 'למחוק את ההודעה או לצאת מהקבוצה כי ברור שהם לא אוהבים את הרעיון.',
+            outcome: 'תגובה קיצונית מדי שיכולה לייצר אי-נעימות מיותרת בקבוצה.'
+          },
+          {
+            label: 'ב',
+            text: 'להבין ששקט בקבוצה בדרך כלל אומר שאנשים עסוקים או שאין להם דעה חזקה כרגע.',
+            outcome: 'קריאה מדויקת ורגועה. רוב האנשים רואים הודעה תוך כדי עבודה ודוחים את התגובה.'
+          },
+          {
+            label: 'ג',
+            text: 'לשלוח 5 סימני שאלה ("????") כדי שיגיבו מיד.',
+            outcome: 'עלול להיתפס כלחוץ או תובעני ולהקשות על החברים לענות בנחת.'
+          }
+        ],
+        correctIndex: 1,
+        explanation: 'בקבוצות וואטסאפ יש אפקט שנקרא "אחריות מפוזרת": כל אחד חושב שמישהו אחר יענה קודם, או פשוט רואה את ההודעה בזמן לא נוח. שקט של כמה שעות הוא ממש לא דחייה אישית שלך.',
+        clues: ['דינמיקה קבוצתית (לא שיחה אישית)', 'שעה אמצעית שבה אנשים עסוקים', 'היעדר תגובה שלילית'],
+        tip: 'אם עבר הרבה זמן, אפשר להוסיף הודעה קלילה עם בחירה פשוטה: "אם יש לכם רעיון אחר זורם, תגידו :)"'
+      },
+      {
+        id: 'f3',
+        category: 'friends',
+        sceneType: 'cafe',
+        speaker: 'חבר מהמעגל הקרוב',
+        setting: 'שולחן בבית קפה',
+        context: 'היה פקק בדרך ואיחרת ב-10 דקות למפגש. כשאתה מתיישב, החבר מחייך ואומר לך את המשפט הבא.',
+        quote: '״טוב שנזכרת להגיע, כמעט קניתי לך כבר מתנת יום הולדת.״',
+        options: [
+          {
+            label: 'א',
+            text: 'להיעלב ולהגיד: ״למה אתה כזה רע, איחרתי רק ב-10 דקות!״',
+            outcome: 'מחמיץ את ההומור ועלול לקרר את האווירה בתחילת המפגש.'
+          },
+          {
+            label: 'ב',
+            text: 'לצחוק קלות ולהגיד: ״כן, פקק מטורף… אז איפה המתנה?״',
+            outcome: 'תשובה מעולה שמראה שזיהית את ההקנטה הידידותית ומכניסה אתכם לשיחה נעימה.'
+          },
+          {
+            label: 'ג',
+            text: 'לשאול ברצינות: ״אבל היום בכלל לא יום ההולדת שלי, למה קנית?״',
+            outcome: 'יכול ליצור רגע מבלבל כי המשפט לא נועד להתפרש מילולית.'
+          }
+        ],
+        correctIndex: 1,
+        explanation: 'זו דוגמה קלאסית לציניות ישראלית ידידותית ("ירידה בקטנה"). הוא לא באמת כועס ולא באמת קנה מתנה — הוא פשוט מגזים בכוונה כדי להצחיק ולשחרר את רגע האיחור.',
+        clues: ['הגזמה ברורה ("מתנת יום הולדת")', 'חיוך בעת האמירה', 'איחור קצר בלבד'],
+        tip: 'כשמשהו נשמע מוגזם או לא הגיוני מציאותית בתוך שיחה עם חבר — יש סיכוי גבוה שזו בדיחה או ציניות.'
+      },
+      {
+        id: 'f4',
+        category: 'friends',
+        sceneType: 'cafe',
+        speaker: 'חברה',
+        setting: 'שיחה בסלון',
+        context: 'אתה מספר בהתלהבות כבר 10 דקות על תחביב חדש שלך. שמת לב שהיא מהנהנת ומגיבה "אה, מגניב", אבל מדי פעם מציצה בטלפון.',
+        quote: '(מבט חטוף בטלפון) ״וואלה, מעניין…״',
+        options: [
+          {
+            label: 'א',
+            text: 'לעצור לרגע ולשאול בקלילות: ״רגע, חפרתי יותר מדי? ספרי לי גם מה איתך!״',
+            outcome: 'רגישות חברתית מעולה. אתה מראה מודעות והופך את השיחה להדדית ונעימה יותר.'
+          },
+          {
+            label: 'ב',
+            text: 'להמשיך לדבר עוד 15 דקות באותו קצב כדי לסיים את כל הפרטים.',
+            outcome: 'היא עלולה להתנתק עוד יותר מהשיחה כי עומס המידע גבוה מדי עבורה.'
+          },
+          {
+            label: 'ג',
+            text: 'להסיק שלא אכפת לה ממך בכלל ולשתוק בבת אחת.',
+            outcome: 'עלול לגרום לה לאי-נוחות, כי סביר להניח שהיא פשוט קצת התפזרה.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'בשיחות יומיומיות, אנשים לפעמים מתעייפים מאורך של הסבר או מהפירוט, אבל לא נעים להם להגיד את זה ישירות כדי לא לפגוע. הצצה חוזרת בטלפון ותגובות קצרות הן סימן עדין שטוב להעביר את הכדור אליהם.',
+        clues: ['תשובות קצרות ולא מפורטות ("וואלה", "מגניב")', 'מבט שזז למסך', 'דיבור חד-צדדי ממושך'],
+        tip: 'הפסקות יזומות כל 2–3 דקות שבהן שואלים "מה את חושבת?" עוזרות לשמור על הקשב של הצד השני.'
+      },
+
+      // ---------------------------- משפחה (FAMILY) ----------------------------
+      {
+        id: 'm1',
+        category: 'family',
+        sceneType: 'dinner',
+        speaker: 'אחד ההורים',
+        setting: 'ארוחת שישי בבית',
+        context: 'יושבים סביב השולחן. כבר דיברתם על הנושא בחודש שעבר, וההורה שוב פונה אליך באמצע הארוחה.',
+        quote: '״אז… מה קורה עם העבודה? אין חדש?״',
+        options: [
+          {
+            label: 'א',
+            text: 'לכעוס ולהגיד: ״תפסיקו כבר לחפור לי על זה כל שישי!״',
+            outcome: 'יכול ליצור מתיחות וריב סביב השולחן, גם אם התסכול שלך מוצדק.'
+          },
+          {
+            label: 'ב',
+            text: 'לענות במשפט קצר ורגוע: ״כרגע הכל כרגיל, כשיעלה משהו חדש אני אספר לכם.״',
+            outcome: 'מציב גבול ברור אבל מכבד, וסוגר את הנושא בלי לפתוח ויכוח.'
+          },
+          {
+            label: 'ג',
+            text: 'לשתוק ולא לענות בכלל.',
+            outcome: 'עלול לגרום להורים לחשוב שמשהו לא בסדר ולהגביר את השאלות.'
+          }
+        ],
+        correctIndex: 1,
+        explanation: 'אצל הרבה הורים בישראל, שאלות חוזרות על עבודה או לימודים נובעות מדאגה ואכפתיות (לפעמים גם מרצון לעזור), גם כשהן מרגישות לנו לוחצות. תשובה קצרה עם הבטחה שתעדכן כשתהיה סיבה, מרגיעה את הדאגה ומאפשרת להמשיך הלאה.',
+        clues: ['ניסיון לפתוח נושא מוכר ("אין חדש?")', 'אווירת מפגש משפחתי', 'דאגה הורית מאחורי הניסוח'],
+        tip: 'מיד אחרי המשפט שלך, עוזר להעביר נושא בעצמך — למשל לשאול משהו על האוכל או על השבוע של ההורים.'
+      },
+      {
+        id: 'm2',
+        category: 'family',
+        sceneType: 'home',
+        speaker: 'קרוב משפחה',
+        setting: 'בסלון לפני יציאה לאירוע משפחתי',
+        context: 'לבשת בגדים שנוחים לך ונקיים. קרוב משפחה מסתכל עליך ומעיר בקול עדין.',
+        quote: '״אולי תלבש משהו קצת יותר יפה להערב?״',
+        options: [
+          {
+            label: 'א',
+            text: 'להבין שזו הדרך שלו להזכיר שהאירוע רשמי יותר, ולהחליט ברוגע אם להחליף או להסביר שנוח לך.',
+            outcome: 'תגובה בשליטה. אתה לא חייב לציית אוטומטית, אבל אתה מבין את הכוונה מאחורי ההערה.'
+          },
+          {
+            label: 'ב',
+            text: 'להניח שהוא חושב שאתה נראה נורא ולהיפגע אישית.',
+            outcome: 'פירוש כבד מדי שלרוב רק מוריד לך את המצב רוח לפני האירוע.'
+          },
+          {
+            label: 'ג',
+            text: 'לוותר על ההליכה לאירוע בגלל ההערה.',
+            outcome: 'עלול להפוך הערה קטנה ויומיומית להפסד של ערב שלם.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'במשפחה יש לעיתים "קודים בלתי כתובים" של לבוש לאירועים (כמו חולצה מכופתרת במקום טישירט). ההערה מנוסחת בעדינות ("אולי… קצת יותר") כדי לרמוז על הציפייה החברתית באירוע, ולא כדי לפגוע בך.',
+        clues: ['ניסוח של הצעה ("אולי")', 'הקשר של אירוע חיצוני', 'ציפייה חברתית מקוד לבוש'],
+        tip: 'אם חשוב לך הנוחיות, אפשר להגיד: "אני מבין, אבל הכי נוח לי ככה ואני מרגיש עם זה טוב."'
+      },
+      {
+        id: 'm3',
+        category: 'family',
+        sceneType: 'home',
+        speaker: 'אח או אחות',
+        setting: 'במטבח אחרי שעזרת להם',
+        context: 'קנית להם משהו בדרך הביתה או סידרת משהו קטן עבורם. הם מסתכלים עליך ואומרים:',
+        quote: '״לא היית צריך לטרוח, באמת.״',
+        options: [
+          {
+            label: 'א',
+            text: 'לשמוח ולהבין שזו דרך ישראלית מנומסת להגיד ״תודה רבה, מעריך את זה״.',
+            outcome: 'מדויק. התשובה הטבעית היא "בשמחה, לא הייתה שום טרחה".'
+          },
+          {
+            label: 'ב',
+            text: 'לחשוב שהם כועסים שעשית את זה ומצטערים שביקשת לעזור.',
+            outcome: 'טעות נפוצה בקריאת ביטויי נימוס — הם לא מתכוונים לבטל את המחווה.'
+          },
+          {
+            label: 'ג',
+            text: 'להחזיר את הדבר שקנית כדי שלא יהיו לא מרוצים.',
+            outcome: 'יבלבל אותם מאוד, כי הם דווקא שמחו במחווה.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'בעברית מדוברת, "לא היית צריך" הוא ביטוי נימוס שגור שמטרתו להגיד: "זה לא מובן מאליו שהתאמצת בשבילי". זהו שווה-ערך חם ל"תודה רבה".',
+        clues: ['הקשר של מחווה חיובית / עזרה', 'מטבע לשון מוכר בעברית', 'טון של הערכה'],
+        tip: 'תגובה קבועה ובטוחה למשפט הזה: "בכיף, ממש בקטנה!"'
+      },
+      {
+        id: 'm4',
+        category: 'family',
+        sceneType: 'dinner',
+        speaker: 'הורה או סבתא',
+        setting: 'סביב שולחן האוכל',
+        context: 'סיימת לאכול ואמרת "לא תודה, אני שבע". כמה דקות אחר כך הם שוב מצביעים על הסיר.',
+        quote: '״קח רק עוד קצת, חבל שיישאר.״',
+        options: [
+          {
+            label: 'א',
+            text: 'להגיד שוב בנחת ובחיוך: ״באמת תודה, היה טעים מאוד ואני מפוצץ.״',
+            outcome: 'שומר על הגבול הגופני שלך בצורה מכבדת ומחמיאה.'
+          },
+          {
+            label: 'ב',
+            text: 'להכריח את עצמך לאכול עוד למרות שאתה מלא, רק כדי לא לאכזב.',
+            outcome: 'יכול לגרום לך לאי-נוחות פיזית מיותרת.'
+          },
+          {
+            label: 'ג',
+            text: 'לצעוק: ״כבר אמרתי לא! למה את לא מקשיבה?״',
+            outcome: 'יפגע בהם מאוד, כי מאחורי ההצעה החוזרת יש נורמה של נדיבות.'
+          }
+        ],
+        correctIndex: 0,
+        explanation: 'בתרבות האירוח הישראלית (ובמיוחד במשפחה), מקובל להציע אוכל יותר מפעם אחת כדי לוודא שהאורח או בן המשפחה לא "מתבייש" לקחת עוד. לרוב מחמאה קטנה ("היה ממש טעים") עוזרת לסגור את המעגל בצורה נעימה.',
+        clues: ['נורמה תרבותית של אירוח והזנה', 'ניסוח מרכך ("רק עוד קצת")', 'רצון להרגיש שהאוכל היה טעים'],
+        tip: 'שילוב של "לא" ברור + מחמאה על האוכל עובד כמעט תמיד הרבה יותר טוב מרק "לא".'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (Saved in localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'social_code_app_v1';
+
+    const defaultState = {
+      solved: {},       // { puzzleId: true/false (true if correct on first try) }
+      bookmarks: [],    // [puzzleId, ...]
+      streak: 0,
+      fontSize: 'normal', // 'normal' | 'large'
+      calmMode: false
+    };
+
+    let state = loadState();
+    let currentView = 'home'; // 'home' | 'puzzle' | 'summary' | 'bookmarks'
+    let currentSessionQueue = [];
+    let currentSessionIndex = 0;
+    let currentSessionCategory = null; // 'work' | 'friends' | 'family' | 'mix' | 'bookmarks'
+    let currentSessionCorrect = 0;
+    let selectedOptionIndex = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors gracefully
+      }
+      updateHeaderIndicators();
+    }
+
+    function applyAccessibility() {
+      const root = document.getElementById('app');
+      if (state.fontSize === 'large') {
+        root.classList.add('text-large');
+      } else {
+        root.classList.remove('text-large');
+      }
+
+      // Settings buttons UI
+      const fnBtn = document.getElementById('font-normal-btn');
+      const flBtn = document.getElementById('font-large-btn');
+      if (fnBtn && flBtn) {
+        fnBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${state.fontSize === 'normal' ? 'bg-calm-primary text-white' : 'text-calm-muted hover:text-calm-text'}`;
+        flBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${state.fontSize === 'large' ? 'bg-calm-primary text-white' : 'text-calm-muted hover:text-calm-text'}`;
+      }
+
+      const calmBtn = document.getElementById('calm-mode-btn');
+      const calmKnob = document.getElementById('calm-mode-knob');
+      if (calmBtn && calmKnob) {
+        calmBtn.setAttribute('aria-pressed', state.calmMode ? 'true' : 'false');
+        calmBtn.className = `w-12 h-7 rounded-full transition-colors p-0.5 flex items-center ${state.calmMode ? 'bg-calm-primary justify-start' : 'bg-slate-300 justify-end'}`;
+      }
+    }
+
+    function updateHeaderIndicators() {
+      const homeBtn = document.getElementById('btn-home-header');
+      const subtitle = document.getElementById('header-subtitle');
+      const bookmarkDot = document.getElementById('bookmark-dot');
+
+      if (currentView === 'home') {
+        homeBtn.classList.add('hidden');
+        subtitle.textContent = 'תרגול סיטואציות חברתיות';
+      } else {
+        homeBtn.classList.remove('hidden');
+        if (currentView === 'bookmarks') {
+          subtitle.textContent = 'חידות שמורות לחזרה';
+        } else if (currentSessionCategory === 'mix') {
+          subtitle.textContent = 'ערבוב מכל הקטגוריות';
+        } else if (currentSessionCategory && CATEGORIES[currentSessionCategory]) {
+          subtitle.textContent = `קטגוריה: ${CATEGORIES[currentSessionCategory].title}`;
+        }
+      }
+
+      if (state.bookmarks.length > 0) {
+        bookmarkDot.classList.remove('hidden');
+      } else {
+        bookmarkDot.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 3. MINIMALIST INLINE SVG SCENE ILLUSTRATIONS (Calm, Adult-Friendly)
+    // =========================================================================
+    function renderSceneSVG(sceneType, quoteText) {
+      const themes = {
+        meeting: { bg: '#EBF2F5', accent: '#2D5A6B', furniture: '#CBD9DF', label: 'חדר ישיבות' },
+        office_hall: { bg: '#EDF3F4', accent: '#3B6E8C', furniture: '#CFDDE2', label: 'מטבחון משרדי' },
+        chat: { bg: '#EEF2F7', accent: '#486581', furniture: '#D1DCE8', label: 'הודעה בטלפון' },
+        cafe: { bg: '#F2F0EC', accent: '#5D6B78', furniture: '#DDD7CE', label: 'בית קפה' },
+        dinner: { bg: '#ECF4F1', accent: '#3B6E68', furniture: '#C9DDD6', label: 'ארוחה משפחתית' },
+        home: { bg: '#EEF4F3', accent: '#3B6E68', furniture: '#CDDCD9', label: 'בבית' }
+      };
+      const t = themes[sceneType] || themes.meeting;
+
+      // Two stylized minimalist adult silhouettes + speech bubble icon
+      let sceneDetail = '';
+      if (sceneType === 'chat') {
+        sceneDetail = `
+          <rect x="135" y="18" width="90" height="104" rx="14" fill="#FFFFFF" stroke="${t.accent}" stroke-width="2.5"/>
+          <rect x="165" y="25" width="30" height="4" rx="2" fill="${t.furniture}"/>
+          <rect x="147" y="42" width="66" height="18" rx="7" fill="${t.bg}"/>
+          <rect x="147" y="68" width="54" height="18" rx="7" fill="${t.accent}" opacity="0.16"/>
+          <circle cx="180" cy="108" r="4" fill="${t.furniture}"/>
+        `;
+      } else {
+        sceneDetail = `
+          <!-- Background minimal shape -->
+          <rect x="30" y="92" width="300" height="22" rx="8" fill="${t.furniture}" opacity="0.7"/>
+          <!-- Speaker Silhouette (Left in RTL visual balance) -->
+          <circle cx="115" cy="54" r="18" fill="${t.accent}"/>
+          <path d="M84 102 C84 80, 146 80, 146 102 Z" fill="${t.accent}" opacity="0.9"/>
+          <!-- Listener Silhouette (Right) -->
+          <circle cx="245" cy="56" r="17" fill="#94A3B8"/>
+          <path d="M216 102 C216 82, 274 82, 274 102 Z" fill="#94A3B8" opacity="0.85"/>
+          <!-- Speech cue waves from speaker -->
+          <path d="M142 46 Q152 40 162 46" fill="none" stroke="${t.accent}" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+          <circle cx="174" cy="36" r="3" fill="${t.accent}" opacity="0.5"/>
+          <circle cx="186" cy="30" r="4.5" fill="${t.accent}" opacity="0.35"/>
+        `;
+      }
+
+      return `
+        <div class="rounded-2xl overflow-hidden border border-calm-border mb-4" style="background-color: ${t.bg};">
+          <div class="relative">
+            <svg viewBox="0 0 360 130" class="w-full h-32 block" aria-hidden="true">
+              ${sceneDetail}
+            </svg>
+            <span class="absolute top-2.5 right-3 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/85 text-calm-muted border border-calm-border/70">
+              ${t.label}
+            </span>
+          </div>
+          <div class="bg-white/95 border-t border-calm-border px-4 py-3">
+            <p class="text-[15px] font-semibold text-calm-text leading-relaxed text-center">
+              ${quoteText}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function goHome() {
+      currentView = 'home';
+      selectedOptionIndex = null;
+      updateHeaderIndicators();
+      renderHome();
+    }
+
+    function renderHome() {
+      const main = document.getElementById('main-content');
+      const totalPuzzles = PUZZLES.length;
+      const solvedIds = Object.keys(state.solved);
+      const solvedCount = solvedIds.length;
+      const correctCount = solvedIds.filter(id => state.solved[id] === true).length;
+      const accuracy = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+
+      const statsSection = state.calmMode ? '' : `
+        <div class="grid grid-cols-3 gap-2.5 mb-5">
+          <div class="bg-white rounded-2xl p-3 border border-calm-border text-center">
+            <div class="text-xl font-bold text-calm-primary">${solvedCount}/${totalPuzzles}</div>
+            <div class="text-[11px] text-calm-muted mt-0.5">חידות שנפתרו</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-calm-border text-center">
+            <div class="text-xl font-bold text-calm-successText">${accuracy}%</div>
+            <div class="text-[11px] text-calm-muted mt-0.5">דיוק בפענוח</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-calm-border text-center">
+            <div class="text-xl font-bold text-calm-text">${state.streak}</div>
+            <div class="text-[11px] text-calm-muted mt-0.5">רצף נוכחי</div>
+          </div>
+        </div>
+      `;
+
+      const categoryCardsHtml = Object.values(CATEGORIES).map(cat => {
+        const catPuzzles = PUZZLES.filter(p => p.category === cat.id);
+        const catSolved = catPuzzles.filter(p => state.solved.hasOwnProperty(p.id)).length;
+        const pct = Math.round((catSolved / catPuzzles.length) * 100);
+
+        return `
+          <button onclick="startCategory('${cat.id}')" class="w-full text-right bg-white rounded-2xl p-4 border border-calm-border hover:border-calm-primary/50 hover:shadow-sm transition-all flex items-center gap-3.5 group">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105" style="background-color: ${cat.bgLight}; color: ${cat.color};">
+              ${cat.icon}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-0.5">
+                <h3 class="font-bold text-calm-text text-[15px]">${cat.title}</h3>
+                <span class="text-xs font-medium text-calm-muted">${catSolved}/${catPuzzles.length}</span>
+              </div>
+              <p class="text-xs text-calm-muted truncate mb-2.5">${cat.subtitle}</p>
+              <div class="w-full h-1.5 bg-calm-bg rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${cat.color};"></div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-slate-300 group-hover:text-calm-primary transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <div class="fade-in">
+          <!-- Calm Welcome Banner -->
+          <div class="bg-white rounded-2xl p-4 border border-calm-border mb-4">
+            <h2 class="text-lg font-bold text-calm-text mb-1">ברוך הבא לקוד החברתי</h2>
+            <p class="text-sm text-calm-muted leading-relaxed">
+              בחר קטגוריה לתרגול סיטואציות מהחיים בישראל. אחרי כל תשובה תקבל פירוק לוגי, ברור ולא שיפוטי של מה שנאמר ומה הרמזים הסמויים.
+            </p>
+          </div>
+
+          ${statsSection}
+
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h3 class="text-sm font-bold text-calm-text">בחר קטגוריה</h3>
+            <span class="text-xs text-calm-muted">12 תרחישים מובנים</span>
+          </div>
+
+          <div class="space-y-3 mb-4">
+            ${categoryCardsHtml}
+          </div>
+
+          <!-- Mix all categories CTA -->
+          <button onclick="startCategory('mix')" class="w-full py-3.5 px-4 rounded-2xl bg-calm-primary text-white font-semibold text-sm hover:bg-calm-primaryHover transition-colors flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>ערבוב מכל הקטגוריות</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function startCategory(catId) {
+      currentSessionCategory = catId;
+      currentSessionIndex = 0;
+      currentSessionCorrect = 0;
+      selectedOptionIndex = null;
+
+      if (catId === 'mix') {
+        currentSessionQueue = [...PUZZLES].sort(() => Math.random() - 0.5).slice(0, 6);
+      } else {
+        currentSessionQueue = PUZZLES.filter(p => p.category === catId);
+      }
+
+      currentView = 'puzzle';
+      updateHeaderIndicators();
+      renderPuzzle();
+    }
+
+    function openBookmarksView() {
+      currentView = 'bookmarks';
+      updateHeaderIndicators();
+      const main = document.getElementById('main-content');
+      const savedPuzzles = PUZZLES.filter(p => state.bookmarks.includes(p.id));
+
+      if (savedPuzzles.length === 0) {
+        main.innerHTML = `
+          <div class="fade-in text-center py-12 px-4">
+            <div class="w-14 h-14 rounded-2xl bg-white border border-calm-border flex items-center justify-center mx-auto mb-3 text-calm-muted">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </div>
+            <h2 class="text-base font-bold text-calm-text mb-1">אין עדיין חידות שמורות</h2>
+            <p class="text-sm text-calm-muted mb-5">בתוך כל חידה אפשר ללחוץ על סמל הסימנייה כדי לשמור אותה לחזרה מאוחרת.</p>
+            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-calm-primary text-white text-sm font-medium">חזרה לקטגוריות</button>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = savedPuzzles.map(p => {
+        const cat = CATEGORIES[p.category];
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-calm-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background-color: ${cat.bgLight}; color: ${cat.color};">${cat.title}</span>
+              <button onclick="removeBookmarkFromList('${p.id}')" class="text-xs text-calm-muted hover:text-calm-warnText">הסר</button>
+            </div>
+            <p class="text-sm font-semibold text-calm-text mb-2">${p.quote}</p>
+            <p class="text-xs text-calm-muted leading-relaxed mb-3">${p.explanation}</p>
+            <button onclick="practiceSinglePuzzle('${p.id}')" class="text-xs font-semibold text-calm-primary hover:underline">תרגל שוב את החידה ←</button>
+          </div>
+        `;
+      }).join('');
+
+      main.innerHTML = `
+        <div class="fade-in space-y-3">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold text-calm-text">שמורות לחזרה (${savedPuzzles.length})</h2>
+          </div>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    function removeBookmarkFromList(id) {
+      state.bookmarks = state.bookmarks.filter(b => b !== id);
+      saveState();
+      openBookmarksView();
+    }
+
+    function practiceSinglePuzzle(id) {
+      const p = PUZZLES.find(item => item.id === id);
+      if (!p) return;
+      currentSessionCategory = p.category;
+      currentSessionQueue = [p];
+      currentSessionIndex = 0;
+      currentSessionCorrect = 0;
+      selectedOptionIndex = null;
+      currentView = 'puzzle';
+      updateHeaderIndicators();
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      const main = document.getElementById('main-content');
+      const puzzle = currentSessionQueue[currentSessionIndex];
+      const cat = CATEGORIES[puzzle.category];
+      const isBookmarked = state.bookmarks.includes(puzzle.id);
+      const total = currentSessionQueue.length;
+      const progressPct = Math.round(((currentSessionIndex + (selectedOptionIndex !== null ? 1 : 0)) / total) * 100);
+
+      const optionsHtml = puzzle.options.map((opt, idx) => {
+        const isAnswered = selectedOptionIndex !== null;
+        const isSelected = selectedOptionIndex === idx;
+        const isCorrect = idx === puzzle.correctIndex;
+
+        let classes = 'bg-white border-calm-border text-calm-text hover:border-calm-primary/50 hover:bg-calm-primaryLight/30';
+        let badgeClasses = 'bg-calm-bg text-calm-muted border-calm-border';
+
+        if (isAnswered) {
+          if (isCorrect) {
+            classes = 'bg-calm-successBg border-calm-successBorder text-calm-successText';
+            badgeClasses = 'bg-calm-successText text-white border-transparent';
+          } else if (isSelected && !isCorrect) {
+            classes = 'bg-calm-warnBg border-calm-warnBorder text-calm-warnText';
+            badgeClasses = 'bg-calm-warnText text-white border-transparent';
+          } else {
+            classes = 'bg-white/60 border-calm-border text-calm-muted opacity-75';
+          }
+        }
+
+        return `
+          <button
+            onclick="selectOption(${idx})"
+            ${isAnswered ? 'disabled' : ''}
+            class="w-full text-right p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${classes} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}"
+          >
+            <span class="w-7 h-7 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeClasses}">
+              ${opt.label}
+            </span>
+            <span class="text-sm font-medium leading-relaxed">${opt.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      let breakdownHtml = '';
+      if (selectedOptionIndex !== null) {
+        const isUserCorrect = selectedOptionIndex === puzzle.correctIndex;
+        const cluesTags = puzzle.clues.map(clue => `
+          <span class="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full bg-calm-primaryLight text-calm-primary border border-calm-primary/15">
+            ${clue}
+          </span>
+        `).join('');
+
+        const outcomesList = puzzle.options.map((opt, idx) => {
+          const isRight = idx === puzzle.correctIndex;
+          return `
+            <div class="p-2.5 rounded-xl text-xs leading-relaxed ${isRight ? 'bg-calm-successBg/70 border border-calm-successBorder/60 text-calm-text' : 'bg-calm-bg border border-calm-border text-calm-muted'}">
+              <span class="font-bold ${isRight ? 'text-calm-successText' : 'text-calm-text'}">אפשרות ${opt.label}:</span>
+              ${opt.outcome}
+            </div>
+          `;
+        }).join('');
+
+        const isLast = currentSessionIndex === total - 1;
+
+        breakdownHtml = `
+          <div class="fade-in mt-5 bg-white rounded-3xl p-4 border border-calm-border shadow-sm space-y-4">
+            <!-- Status Banner -->
+            <div class="flex items-center gap-2.5 p-3 rounded-2xl ${isUserCorrect ? 'bg-calm-successBg text-calm-successText border border-calm-successBorder' : 'bg-calm-warnBg text-calm-warnText border border-calm-warnBorder'}">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                ${isUserCorrect
+                  ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />'
+                  : '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'}
+              </svg>
+              <span class="font-bold text-sm">
+                ${isUserCorrect ? 'פענחת נכון!' : 'כמעט — בוא נפרק את זה'}
+              </span>
+            </div>
+
+            <!-- Deep Logic Explanation -->
+            <div>
+              <h4 class="text-xs font-bold text-calm-primary mb-1">מה באמת קרה כאן?</h4>
+              <p class="text-sm text-calm-text leading-relaxed">${puzzle.explanation}</p>
+            </div>
+
+            <!-- Hidden Clues -->
+            <div>
+              <h4 class="text-xs font-bold text-calm-primary mb-2">הרמזים הסמויים בסיטואציה</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${cluesTags}
+              </div>
+            </div>
+
+            <!-- Breakdown of all 3 options -->
+            <div>
+              <h4 class="text-xs font-bold text-calm-primary mb-2">מה יקרה בכל בחירה?</h4>
+              <div class="space-y-2">
+                ${outcomesList}
+              </div>
+            </div>
+
+            <!-- Practical Tip -->
+            <div class="p-3 rounded-2xl bg-calm-primaryLight/60 border border-calm-primary/15">
+              <div class="text-xs font-bold text-calm-primary mb-0.5">טיפ פרקטי לפעם הבאה</div>
+              <p class="text-xs text-calm-text leading-relaxed">${puzzle.tip}</p>
+            </div>
+
+            <!-- Next Button -->
+            <button onclick="nextPuzzle()" class="w-full py-3.5 px-4 rounded-2xl bg-calm-primary text-white font-semibold text-sm hover:bg-calm-primaryHover transition-colors flex items-center justify-center gap-2">
+              <span>${isLast ? 'לסיכום התרגול' : 'לחידה הבאה'}</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }
+
+      main.innerHTML = `
+        <div class="fade-in">
+          <!-- Puzzle Progress Meta Bar -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background-color: ${cat.bgLight}; color: ${cat.color};">
+                ${cat.title}
+              </span>
+              <span class="text-xs text-calm-muted">חידה ${currentSessionIndex + 1} מתוך ${total}</span>
+            </div>
+            <button onclick="toggleBookmark('${puzzle.id}')" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-xl border transition-colors ${isBookmarked ? 'bg-calm-primaryLight border-calm-primary/30 text-calm-primary' : 'bg-white border-calm-border text-calm-muted hover:text-calm-primary'}" title="שמור לחזרה">
+              <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>${isBookmarked ? 'שמור' : 'שמור לחזרה'}</span>
+            </button>
+          </div>
+
+          <!-- Subtle Progress Bar -->
+          <div class="w-full h-1.5 bg-white border border-calm-border/70 rounded-full overflow-hidden mb-4">
+            <div class="h-full bg-calm-primary rounded-full transition-all duration-300" style="width: ${progressPct}%;"></div>
+          </div>
+
+          <!-- Illustrated Scene & Key Quote -->
+          ${renderSceneSVG(puzzle.sceneType, puzzle.quote)}
+
+          <!-- Literal Context Card -->
+          <div class="bg-white rounded-2xl p-3.5 border border-calm-border mb-4">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-calm-primary mb-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>הרקע לסיטואציה · ${puzzle.speaker}</span>
+            </div>
+            <p class="text-sm text-calm-text leading-relaxed">${puzzle.context}</p>
+          </div>
+
+          <!-- Options Header -->
+          <h3 class="text-sm font-bold text-calm-text mb-2.5 px-1">מה הפירוש או התגובה המתאימים ביותר?</h3>
+
+          <!-- 3 Answer Buttons -->
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+
+          <!-- Deep Breakdown (Rendered after selection) -->
+          ${breakdownHtml}
+        </div>
+      `;
+    }
+
+    function selectOption(idx) {
+      if (selectedOptionIndex !== null) return;
+      selectedOptionIndex = idx;
+
+      const puzzle = currentSessionQueue[currentSessionIndex];
+      const isCorrect = idx === puzzle.correctIndex;
+
+      if (isCorrect) {
+        currentSessionCorrect++;
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+      }
+
+      // Record solved state
+      state.solved[puzzle.id] = isCorrect;
+      saveState();
+
+      renderPuzzle();
+
+      // Smoothly scroll down to reveal explanation
+      setTimeout(() => {
+        const main = document.getElementById('main-content');
+        main.scrollBy({ top: 260, behavior: 'smooth' });
+      }, 100);
+    }
+
+    function toggleBookmark(id) {
+      if (state.bookmarks.includes(id)) {
+        state.bookmarks = state.bookmarks.filter(b => b !== id);
+      } else {
+        state.bookmarks.push(id);
+      }
+      saveState();
+      renderPuzzle();
+    }
+
+    function nextPuzzle() {
+      if (currentSessionIndex < currentSessionQueue.length - 1) {
+        currentSessionIndex++;
+        selectedOptionIndex = null;
+        renderPuzzle();
+        document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        currentView = 'summary';
+        renderSummary();
+      }
+    }
+
+    function renderSummary() {
+      const main = document.getElementById('main-content');
+      const total = currentSessionQueue.length;
+      const pct = Math.round((currentSessionCorrect / total) * 100);
+
+      const scoreBlock = state.calmMode ? `
+        <p class="text-sm text-calm-muted mb-6">כל חידה שקראת וניתחת מחזקת את ההיכרות שלך עם רמזים חברתיים.</p>
+      ` : `
+        <div class="bg-calm-bg rounded-2xl p-4 border border-calm-border mb-6 flex items-center justify-around">
+          <div>
+            <div class="text-2xl font-bold text-calm-primary">${currentSessionCorrect}/${total}</div>
+            <div class="text-xs text-calm-muted mt-0.5">תשובות נכונות</div>
+          </div>
+          <div class="w-px h-10 bg-calm-border"></div>
+          <div>
+            <div class="text-2xl font-bold text-calm-successText">${pct}%</div>
+            <div class="text-xs text-calm-muted mt-0.5">דיוק בסבב</div>
+          </div>
+        </div>
+      `;
+
+      main.innerHTML = `
+        <div class="fade-in bg-white rounded-3xl p-6 border border-calm-border text-center mt-4">
+          <div class="w-16 h-16 rounded-2xl bg-calm-successBg text-calm-successText flex items-center justify-center mx-auto mb-4 border border-calm-successBorder">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-bold text-calm-text mb-1">סיימת את הסבב!</h2>
+          <p class="text-sm text-calm-muted mb-5">עברת על ${total} סיטואציות חברתיות ופירוק מלא של כל אחת מהן.</p>
+          ${scoreBlock}
+          <div class="space-y-2.5">
+            <button onclick="startCategory('${currentSessionCategory}')" class="w-full py-3 rounded-2xl bg-calm-primary text-white text-sm font-semibold hover:bg-calm-primaryHover transition-colors">
+              תרגל שוב את הקטגוריה
+            </button>
+            <button onclick="goHome()" class="w-full py-3 rounded-2xl bg-calm-bg text-calm-text text-sm font-medium border border-calm-border hover:bg-slate-200/60 transition-colors">
+              חזרה למסך הראשי
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. SETTINGS & MODAL HANDLERS
+    // =========================================================================
+    function toggleSettings(show) {
+      const modal = document.getElementById('settings-modal');
+      if (show) {
+        applyAccessibility();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function setFontSize(size) {
+      state.fontSize = size;
+      saveState();
+      applyAccessibility();
+    }
+
+    function toggleCalmMode() {
+      state.calmMode = !state.calmMode;
+      saveState();
+      applyAccessibility();
+      if (currentView === 'home') renderHome();
+      if (currentView === 'summary') renderSummary();
+    }
+
+    function openResetConfirm() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeResetConfirm() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      state = { ...defaultState };
+      saveState();
+      closeResetConfirm();
+      goHome();
+    }
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyAccessibility();
+      updateHeaderIndicators();
+      renderHome();
+    });
+  </script>
+</body>
+</html>
