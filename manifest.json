@@ -1,0 +1,19 @@
+{
+  "name": "הקוד החברתי",
+  "short_name": "הקוד החברתי",
+  "description": "חידות חברתיות לתרגול הבנה ופענוח של סיטואציות מהיום-יום",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "he",
+  "icons": [
+    {
+      "src": "icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
