@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.socialcode.app",
+        "sha256_cert_fingerprints": ["1B:96:E1:4E:51:7C:ED:8B:A5:A1:8D:27:6D:37:EA:A1:98:1F:ED:17:AA:91:04:5A:45:11:9A:E3:56:F4:1F:9B"]
+      }
+    }]
